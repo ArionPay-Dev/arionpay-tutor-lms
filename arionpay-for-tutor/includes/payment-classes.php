@@ -87,7 +87,9 @@ if ( ! class_exists( 'ArionPay_Tutor_Config' ) ) {
 			} catch ( \ArionPay\SignatureException $e ) {
 				$this->reply( 401, array( 'error' => 'invalid signature' ) );
 			}
-			if ( \ArionPay\Webhook::isTestEvent( $event ) ) {
+			// "Send test webhook" events (ids evt_test_... and inv_test_...) never touch an order. Not the top-level "test"
+			// flag: since ArionPay 2.0.78 real events of test invoices carry it too, and in test mode those still pay it.
+			if ( 0 === strpos( (string) $event['id'], 'evt_test_' ) || 0 === strpos( (string) ( $event['data']['invoice']['id'] ?? '' ), 'inv_test_' ) ) {
 				$this->reply( 200, array( 'received' => true, 'test' => true ) );
 			}
 			$invoice = $event['data']['invoice'];

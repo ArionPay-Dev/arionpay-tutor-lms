@@ -38,3 +38,7 @@ Also check, in your ArionPay store settings, that **Old ArionPay (v1) integratio
 - Like Tutor's own gateways, the keys are stored in Tutor's settings, and its settings screen loads them for administrators.
 - Refunds are made from your own wallet; then mark the order refunded in Tutor by hand.
 - The plugin sends ArionPay the order number, amount and currency. It does not send the student's name or email.
+
+## Changes
+
+- **1.0.1** (security): a TEST invoice, which anyone can pay with pretend money, no longer marks an order paid once the plugin is in live mode, even an order placed while it was still in test mode (by webhook or when the customer comes back from the payment page). Also: in test mode, payments of test invoices are confirmed by the webhook again. Since ArionPay 2.0.78 their webhooks carry `"test": true`, and the plugin took them for "Send test webhook" events and ignored them.

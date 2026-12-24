@@ -126,7 +126,9 @@ class ArionPay_Tutor_Gateway extends GatewayBase {
 		$attempt = max( 1, (int) ( $current['attempt'] ?? 1 ) );
 		$client  = self::client();
 
-		if ( ! empty( $current['invoice_id'] ) ) {
+		// The saved invoice is used again only in the mode it was made in: after the switch to live mode a test invoice is
+		// never shown (or read as paid) again, the order gets a new live invoice.
+		if ( ! empty( $current['invoice_id'] ) && (bool) ( $current['test'] ?? $test ) === $test ) {
 			try {
 				$read = $client->getInvoice( $current['invoice_id'] );
 			} catch ( \ArionPay\ApiException $e ) {
@@ -218,6 +220,11 @@ class ArionPay_Tutor_Gateway extends GatewayBase {
 		}
 		if ( OrderModel::PAYMENT_PAID === $order->payment_status ) {
 			return 'duplicate';
+		}
+		// Anyone can pay a test invoice with pretend money on its checkout page: in live mode it never pays an order,
+		// even one placed while the gateway was still in test mode.
+		if ( ! empty( $invoice['test'] ) && ! self::is_test() ) {
+			return 'test_in_live';
 		}
 		$paid = is_numeric( $invoice['amountFiat'] ?? null ) ? number_format( (float) $invoice['amountFiat'], 2, '.', '' ) : '';
 		if ( '' === $paid || $paid !== (string) ( $meta['tutor_amount'] ?? '' ) || $paid !== (string) ( $state['amount'] ?? '' )
